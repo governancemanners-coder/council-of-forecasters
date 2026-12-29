@@ -16,7 +16,7 @@ const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v
 export function buildDocketText(run: SimulationRun): string {
   const { forecast } = run;
   const lines: string[] = [
-    'COUNCIL OF FORECASTERS — FORECAST DOCKET',
+    'COUNCIL OF FORECASTERS — DELIBERATION RECORD',
     `SEED #${run.seedHash} · ${docketDate()} · 12 SEATS · 4 ROUNDS`,
     'DETERMINISTIC — IDENTICAL SEED, IDENTICAL RECORD',
     '',
@@ -35,7 +35,7 @@ export function buildDocketText(run: SimulationRun): string {
   for (const a of forecast.allies) {
     lines.push(`  ${ACTOR_BY_ID[a.actorId].name} (${signed(a.stance)}) — ${a.reason}`);
   }
-  lines.push('THE PERSUADABLE MIDDLE:');
+  lines.push('UNDECIDED SEATS:');
   for (const m of forecast.middle) {
     lines.push(`  ${ACTOR_BY_ID[m.actorId].name} (${signed(m.stance)}) — flips if: ${m.flipCondition} → ${signed(m.projected)} if met`);
   }
@@ -96,11 +96,11 @@ export function projectedBandAfterFlips(run: SimulationRun, topN = 3): { probabi
     run.veto || probability < 25
       ? 'BLOCKED'
       : probability < 32.5
-        ? 'UNLIKELY (25–40%)'
+        ? 'LOW PROBABILITY (25–32%)'
         : probability < 47.5
-          ? 'CONTESTED (40–55%)'
+          ? 'NEAR EVEN (33–47%)'
           : probability < 62.5
-            ? 'LIKELY WITH CONDITIONS (55–70%)'
-            : 'STRONG MANDATE (70–85%)';
+            ? 'MODERATE PROBABILITY (48–62%)'
+            : 'HIGH PROBABILITY (63–92%)';
   return { probability, label };
 }

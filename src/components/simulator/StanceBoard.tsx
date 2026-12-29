@@ -56,8 +56,8 @@ export default function StanceBoard({
     return list;
   }, [stances, deltas, sort]);
 
-  const allies = stances.filter((s) => s > 0.3).length;
-  const bloc = stances.filter((s) => s < -0.3).length;
+  const allies = stances.filter((s) => s > 0.15).length;
+  const bloc = stances.filter((s) => s < -0.15).length;
   const middle = 12 - allies - bloc;
 
   return (
@@ -77,13 +77,13 @@ export default function StanceBoard({
         </div>
         <div className="mono-label mt-2 flex items-center gap-3 text-[10px] text-gray-500">
           <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-support" /> ALLY {allies}
+            <span className="h-2 w-2 rounded-full bg-support" /> IN FAVOUR {allies}
           </span>
           <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-persuade" /> MIDDLE {middle}
+            <span className="h-2 w-2 rounded-full bg-persuade" /> UNDECIDED {middle}
           </span>
           <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-oppose" /> BLOC {bloc}
+            <span className="h-2 w-2 rounded-full bg-oppose" /> OPPOSED {bloc}
           </span>
         </div>
       </header>
@@ -176,7 +176,7 @@ export default function StanceBoard({
           <div
             className="flex h-3 w-full overflow-hidden rounded-full bg-gray-200"
             role="img"
-            aria-label={`Coalition: ${allies} allies, ${middle} persuadable, ${bloc} opposed`}
+            aria-label={`Positions: ${allies} in favour, ${middle} undecided, ${bloc} opposed`}
           >
             <motion.div
               className="h-full bg-support"
@@ -203,7 +203,7 @@ export default function StanceBoard({
               middle >= 4 ? 'text-persuade' : 'text-gray-400',
             )}
           >
-            {middle >= 4 ? 'THE MIDDLE DECIDES THIS ONE' : `ALLY ${allies} · MIDDLE ${middle} · BLOC ${bloc}`}
+            {`IN FAVOUR ${allies} · UNDECIDED ${middle} · OPPOSED ${bloc}`}
           </p>
         </div>
       </div>

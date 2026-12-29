@@ -75,7 +75,7 @@ function PageHeader() {
             Not hundreds of agents — twelve, on purpose. Each seat is a real actor in Toronto’s
             housing co-operative sector, with a fixed preference map across eight policy axes,
             legal and political constraints it cannot cross, and a voice you’ll come to recognize
-            on the caucus floor.
+            on the deliberation record.
           </motion.p>
           <div className="mt-8 flex flex-wrap gap-2">
             {STAT_CHIPS.map((chip, i) => (

@@ -1,10 +1,13 @@
 import { useMemo } from 'react';
 import type { SimulationRun } from '@/engine';
+import { ensureRecord } from '@/engine';
 import type { EngineMeta } from '@/hooks/useSimulation';
 import { readLastRun, readLastRunMeta } from '@/hooks/useSimulation';
 import { trpc } from '@/providers/trpc';
 import EmptyDocket from '@/components/report/EmptyDocket';
 import VerdictBanner from '@/components/report/VerdictBanner';
+import ArbiterReport from '@/components/report/ArbiterReport';
+import MarkdownRecord from '@/components/report/MarkdownRecord';
 import BlocColumns from '@/components/report/BlocColumns';
 import SequencingTimeline from '@/components/report/SequencingTimeline';
 import ConditionsRegister from '@/components/report/ConditionsRegister';
@@ -36,7 +39,15 @@ export default function Report() {
   });
 
   const restored = !localRun && latest.data ? latest.data : null;
-  const run = localRun ?? restored?.run ?? null;
+  const rawRun = localRun ?? restored?.run ?? null;
+  const run = rawRun
+    ? ensureRecord({
+        ...rawRun,
+        rounds: rawRun.rounds,
+        forecast: rawRun.forecast,
+        checklist: rawRun.checklist,
+      })
+    : null;
   const meta: EngineMeta | null = localRun
     ? localMeta
     : restored
@@ -71,6 +82,11 @@ export default function Report() {
           </p>
         )}
         <VerdictBanner run={run} meta={meta} />
+        <ArbiterReport run={run} />
+        <section aria-label="Deliberation record" className="mt-10 rounded-2xl border border-gray-200 bg-surface p-8 shadow-paper-soft max-md:p-6">
+          <p className="mono-label mb-4 text-[11px] text-gray-500">COMMON RECORD</p>
+          <MarkdownRecord markdown={run.recordMarkdown} />
+        </section>
         <BlocColumns forecast={run.forecast} />
         <SequencingTimeline stops={run.forecast.sequencing} />
         <ConditionsRegister run={run} />

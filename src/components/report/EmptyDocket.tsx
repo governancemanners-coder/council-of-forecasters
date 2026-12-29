@@ -39,8 +39,7 @@ export default function EmptyDocket({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2, ease: EASE }}
         >
-          The Report Agent only writes after the Council sits. Run a simulation and your verdict
-          will be docketed here.
+          The arbiter writes only after the four rounds are complete. Convene the Council to produce a record.
         </motion.p>
         <motion.div
           className="mt-8"

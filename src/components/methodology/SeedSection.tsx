@@ -41,11 +41,10 @@ export default function SeedSection() {
 
   return (
     <section id="seed" className="scroll-mt-24">
-      <SectionHead index="01" eyebrow="THE SEED" title="Your move becomes a vector.">
+      <SectionHead index="01" eyebrow="THE PROPOSAL" title="The proposal is mapped to a vector.">
         <p>
-          MiroFish calls the input a world seed — a scenario dropped into the tank. Here, the seed
-          is your proposed action. A category maps it to a base vector across the eight policy
-          axes; four sliders scale its magnitude. Nothing more exotic than that.
+          The input is the proposed action. A category maps it to a base vector across the eight
+          policy axes; four scale factors set its magnitude. That vector is what each seat reads.
         </p>
       </SectionHead>
 

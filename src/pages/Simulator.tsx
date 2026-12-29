@@ -210,7 +210,7 @@ export default function Simulator() {
                 BOARD (12)
               </TabsTrigger>
               <TabsTrigger value="seed" className="mono-label flex-1 text-[10px]">
-                SEED
+                PROPOSAL
               </TabsTrigger>
             </TabsList>
             <TabsContent value="floor">

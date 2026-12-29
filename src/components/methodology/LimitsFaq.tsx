@@ -37,8 +37,8 @@ const FAQ: Array<{ q: string; a: string }> = [
     a: 'No. It’s an independent homage — concepts credited, code original, and the credit stays visible in the footer of every page.',
   },
   {
-    q: 'Why a caucus chat for the UI?',
-    a: 'Because a deliberation you can scroll beats a dashboard you have to decode. The chat format is publicly familiar, and it maps naturally onto rounds, statements, and reactions.',
+    q: 'Why a common record?',
+    a: 'Each seat writes to one Markdown document across four rounds. The arbiter then relays that document. The reader can inspect every entry rather than a slogan.',
   },
   {
     q: 'Can the Council be wrong?',
@@ -46,7 +46,7 @@ const FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: 'Does my data leave my browser?',
-    a: 'No. Seeds, runs, and reports live in your session. There is no backend.',
+    a: 'The proposal is sent to the application server to run the deliberation. If a language-model key is configured, the proposal and the record are sent to that model provider. Completed runs may also be stored when a database is configured.',
   },
   {
     q: 'Can I use this for my real co-op decision?',

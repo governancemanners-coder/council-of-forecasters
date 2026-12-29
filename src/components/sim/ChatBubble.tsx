@@ -60,10 +60,8 @@ export default function ChatBubble({
             </span>
           )}
         </div>
-        <div className="rounded-[18px] rounded-tl-[4px] border border-gray-200 bg-surface px-4 py-3 shadow-paper-soft">
-          <p className="font-display text-[18px] italic leading-[1.55] text-ink">
-            {message.text}
-          </p>
+        <div className="rounded-xl border border-gray-200 bg-surface px-4 py-3 shadow-paper-soft">
+          <p className="text-[15px] leading-6 text-ink">{message.text}</p>
         </div>
         <div className="mt-1.5">
           <StatusChip variant={chipVariant} className="text-[10px]">

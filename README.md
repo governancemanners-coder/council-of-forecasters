@@ -1,6 +1,6 @@
 # Council of Forecasters
 
-A multi-agent simulation of a Toronto housing co-operative decision. The Vite + React client and the Hono/tRPC API run together on port 3000. Forecasts come from a deterministic council engine. An optional LLM layer replaces seat statements when a key is set.
+A structured deliberation tool for a Toronto housing co-operative decision. The Vite + React client and the Hono/tRPC API run together on port 3000. Twelve seats write informed entries to one Markdown record across four rounds. An arbiter then relays that record. Positions and the model estimate come from a deterministic engine. An optional language model drafts the written entries when a key is set.
 
 ## Setup
 
@@ -31,7 +31,7 @@ Copy `.env.example` to `.env`. The dev server starts with none of these set.
 | `LLM_BASE_URL` | Chat completions base. Default `https://openrouter.ai/api/v1`. |
 | `LLM_MODEL_PRIMARY` / `LLM_MODEL_FALLBACK` | Model ids. Defaults are OpenRouter free Gemma models. |
 | `DATABASE_URL` | MySQL URL. Empty means runs are not stored. |
-| `APP_ID` / `APP_SECRET` | Required only when `NODE_ENV=production`. |
+| `APP_ID` / `APP_SECRET` | Unused. The server starts without them. |
 
 ## Database
 

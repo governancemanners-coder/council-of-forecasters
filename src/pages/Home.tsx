@@ -89,7 +89,7 @@ function Hero() {
         >
           Council of Forecasters is a multi-agent simulation for Toronto’s housing co-operative
           sector. Propose a board decision — refinancing, intensification, a charge increase — and
-          twelve sector actors deliberate in open caucus, then forecast what happens next.
+          twelve sector seats examine the proposal in four rounds, write to one record, and an arbiter relays that record.
         </motion.p>
 
         <motion.div
@@ -141,20 +141,20 @@ const MOCK_CHAT: Array<{
 }> = [
   {
     actorId: 'board',
-    text: 'Before we sign anything, I want the fiduciary analysis on the table. What do we risk, and who bears it?',
-    chip: 'CAUTIOUS −0.05',
+    text: 'The Board opens undecided. The governing consideration is fiduciary duty under the Co-operative Corporations Act. Support would require a legal opinion, a member consultation plan, and a fallback if costs overrun.',
+    chip: 'UNDECIDED −0.05',
     variant: 'neutral',
   },
   {
     actorId: 'advocacy',
-    text: "We hear 'partnership' and we reach for the rent ledger. Show us the affordability covenant or expect a packed members' meeting.",
-    chip: 'OPPOSE −0.62',
+    text: 'Tenant advocacy opens opposed. The limit on file is any loss of affordable homes or member rights. Support would require a binding affordability and no-displacement covenant.',
+    chip: 'OPPOSED −0.62',
     variant: 'oppose',
   },
   {
     actorId: 'cmhc',
-    text: 'With a seed-funding application attached, this starts to look financeable. Program criteria first, density second.',
-    chip: 'CAUTIOUS +0.21',
+    text: 'CMHC opens undecided. Program criteria and underwriting standards govern this seat. A seed-funding application that meets those criteria is the condition on file.',
+    chip: 'UNDECIDED +0.21',
     variant: 'neutral',
   },
 ];
@@ -170,7 +170,7 @@ const MOCK_BOARD: Array<{ id: keyof typeof ACTOR_BY_ID; value: number }> = [
 
 function CaucusTeaser() {
   return (
-    <section className="bg-paper-deep py-24 md:py-32" aria-label="The caucus floor">
+    <section className="bg-paper-deep py-24 md:py-32" aria-label="The deliberation record">
       <div className="mx-auto max-w-[1280px] px-6 max-md:px-4">
         <motion.div
           initial={{ y: 32, opacity: 0 }}
@@ -178,13 +178,12 @@ function CaucusTeaser() {
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.5, ease: EASE }}
         >
-          <p className="mono-label text-council">LIVE FROM THE FLOOR</p>
+          <p className="mono-label text-council">FROM THE RECORD</p>
           <h2 className="mt-4 max-w-[620px] font-display text-[34px] font-medium leading-[40px] tracking-[-0.01em] text-ink">
-            Twelve voices. One transcript.
+            Twelve seats. One record.
           </h2>
           <p className="mt-4 max-w-[640px] text-[16px] leading-[26px] text-ink-soft">
-            Every run produces a deliberation you can read like minutes — every seat speaks in its
-            own voice, reacts to your move and to each other, and shows its work.
+            Every run produces a deliberation record. Each seat files an informed opinion, responds to entries already on the record, and states its conditions and limits.
           </p>
         </motion.div>
 
@@ -207,7 +206,7 @@ function CaucusTeaser() {
                     <div className="min-w-0">
                       <div className="mb-1 text-sm font-semibold text-ink">{actor.name}</div>
                       <div className="rounded-[18px] rounded-tl-[4px] border border-gray-200 bg-surface px-4 py-3">
-                        <p className="font-display text-[16px] italic leading-[1.55] text-ink">{m.text}</p>
+                        <p className="text-[15px] leading-6 text-ink">{m.text}</p>
                       </div>
                       <StatusChip variant={m.variant} className="mt-1.5 text-[10px]">{m.chip}</StatusChip>
                     </div>
@@ -231,12 +230,12 @@ function CaucusTeaser() {
                     HARD CONSTRAINT — CO-OPERATIVE CORPORATIONS ACT
                   </span>
                 </div>
-                <p className="mt-2 font-display text-[15px] italic leading-6 text-ink-soft">
-                  “An air-rights sale altering member occupancy rights requires a members’ special
-                  resolution. Skipping it caps this forecast at Blocked.”
+                <p className="mt-2 text-[15px] leading-6 text-ink-soft">
+                  An air-rights sale that alters member occupancy rights requires a members’ special
+                  resolution. The model estimate is capped while that requirement is unmet.
                 </p>
                 <p className="mono-label mt-3 border-t border-[#F0D2D2] pt-2 text-veto">
-                  FORECAST CEILING: BLOCKED UNTIL CURED
+                  MODEL ESTIMATE CAPPED WHILE THIS CONSTRAINT STANDS
                 </p>
               </motion.div>
 
@@ -255,7 +254,7 @@ function CaucusTeaser() {
                     <div className="min-w-0">
                       <div className="mb-1 text-sm font-semibold text-ink">{actor.name}</div>
                       <div className="rounded-[18px] rounded-tl-[4px] border border-gray-200 bg-surface px-4 py-3">
-                        <p className="font-display text-[16px] italic leading-[1.55] text-ink">{m.text}</p>
+                        <p className="text-[15px] leading-6 text-ink">{m.text}</p>
                       </div>
                       <StatusChip variant={m.variant} className="mt-1.5 text-[10px]">{m.chip}</StatusChip>
                     </div>
@@ -622,9 +621,8 @@ function HomageSection() {
                 <div>
                   <h3 className="mono-label text-ink">WHAT WE BORROWED (WITH CREDIT)</h3>
                   <p className="mt-3 text-sm leading-6 text-ink-soft">
-                    The world seed, persona agents with preference structures, multi-round stance
-                    propagation, a Report Agent, deep interaction with individual agents, and the
-                    step-by-step run UI.
+                    The proposal as input, persona seats with preference structures, multi-round
+                    deliberation, a closing report, and the step-by-step run view.
                   </p>
                 </div>
                 <div>
@@ -712,7 +710,7 @@ function FinalCta() {
         <RingMark />
       </motion.div>
       <h2 className="mt-6 font-display text-[34px] font-medium leading-[40px] tracking-[-0.01em] text-paper md:text-[42px] md:leading-[48px]">
-        {'The floor is open.'.split(' ').map((w, i) => (
+        {'The record is open.'.split(' ').map((w, i) => (
           <span key={i} className="inline-block overflow-hidden pb-1 align-bottom">
             <motion.span
               className="inline-block"
@@ -734,7 +732,7 @@ function FinalCta() {
         viewport={{ once: true, margin: '-60px' }}
         transition={{ delay: 0.2, duration: 0.5 }}
       >
-        Seed a move. Watch the sector react. Walk into your next board meeting already knowing the room.
+        Submit a proposal. Read the deliberation. Take the arbiter’s relay of the record into the real meeting.
       </motion.p>
       <motion.div
         className="mt-8 flex flex-wrap items-center justify-center gap-4"

@@ -88,7 +88,7 @@ export default function StepIndicator({
 
 /** Canonical step definitions for the run pipeline. */
 export const RUN_STEPS = [
-  { key: 'seed', label: '01 SEED' },
+  { key: 'seed', label: '01 PROPOSAL' },
   { key: 'council', label: '02 COUNCIL' },
   { key: 'simulation', label: '03 SIMULATION' },
   { key: 'report', label: '04 REPORT' },

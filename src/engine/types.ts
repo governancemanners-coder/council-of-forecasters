@@ -161,10 +161,18 @@ export interface ChatMessage {
 }
 
 export const ROUND_NAMES = [
-  'FIRST READINGS',
-  'INFLUENCE CASCADE',
-  'POSITIONS HARDEN',
-  'FINAL POSITIONS',
+  'OPENING POSITIONS',
+  'EXAMINATION OF THE RECORD',
+  'CONDITIONS AND LIMITS',
+  'CLOSING POSITIONS',
+] as const;
+
+/** What each round requires every seat to place on the common record. */
+export const ROUND_BRIEFS = [
+  'Each seat states its reading of the proposal, the considerations that govern its position, and its opening position.',
+  'Each seat examines claims already on the record and states whether its position holds or changes, and why.',
+  'Each seat states the condition that would change its position and the limit it will not cross.',
+  'Each seat files a closing position and any disagreement that remains unresolved.',
 ] as const;
 
 export interface RoundState {
@@ -229,6 +237,10 @@ export interface SimulationRun {
   checklist: ConstraintCheck[];
   veto: VetoInfo | null;
   forecast: ForecastResult;
+  /** Common Markdown record. Every seat writes into this document each round. */
+  recordMarkdown: string;
+  /** Arbiter relay of the completed record. Adds no judgment of its own. */
+  arbiterReport: string;
 }
 
 export type SimPhase = 'idle' | 'seeding' | 'running' | 'report';
