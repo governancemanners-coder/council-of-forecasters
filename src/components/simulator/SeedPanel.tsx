@@ -153,7 +153,7 @@ export default function SeedPanel({
       {/* sticky header */}
       <header className="flex shrink-0 items-center gap-2 border-b border-gray-200 px-5 py-3.5">
         <span className="h-2 w-2 rounded-full bg-council" aria-hidden />
-        <h2 className="mono-label text-ink">YOUR MOVE — THE WORLD SEED</h2>
+        <h2 className="mono-label text-ink">THE PROPOSAL</h2>
       </header>
 
       <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
@@ -252,7 +252,7 @@ export default function SeedPanel({
           </p>
           {!checks && (
             <p className="text-[13px] leading-5 text-gray-500">
-              Pick a category to screen the seed against the five frameworks.
+              Pick a category to screen the proposal against the five frameworks.
             </p>
           )}
           {checks && flagged.length === 0 && (
@@ -297,7 +297,7 @@ export default function SeedPanel({
           </p>
         )}
         {locked && !complete && (
-          <p className="mono-label text-[10px] text-gray-500">SEED LOCKED — THE RECORD IS OPEN</p>
+          <p className="mono-label text-[10px] text-gray-500">PROPOSAL LOCKED — THE RECORD IS OPEN</p>
         )}
       </div>
 
@@ -322,7 +322,7 @@ export default function SeedPanel({
         )}
         {locked && complete && (
           <p className="mono-label mt-2 text-center text-[10px] text-gray-400">
-            RECORD COMPLETE — START A NEW SEED FROM THE FLOOR
+            RECORD COMPLETE — ENTER A NEW PROPOSAL TO BEGIN AGAIN
           </p>
         )}
         {!locked && !complete && (
@@ -337,7 +337,7 @@ export default function SeedPanel({
             }
             className="mt-2 w-full text-center text-[13px] text-council underline-offset-4 hover:underline"
           >
-            Load a sample seed
+            Load a sample proposal
           </button>
         )}
       </footer>

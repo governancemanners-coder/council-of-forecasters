@@ -22,12 +22,12 @@ const BAND_CHIP: Record<VerdictKey, string> = {
 export default function VerdictSection() {
   return (
     <section id="verdict" className="mt-24 scroll-mt-24">
-      <SectionHead index="04" eyebrow="THE VERDICT" title="The Report Agent reads the room, then writes.">
+      <SectionHead index="04" eyebrow="THE ARBITER" title="The arbiter relays the record. It does not add a verdict slogan.">
         <p>
-          The five gatekeeper seats — your Board, the Members’ Assembly, the City, MMAH, and CMHC —
-          set the probability band from their influence-weighted final stances, adjusted for how
-          broad the coalition is. A hard veto from Counsel caps everything at Blocked, no matter
-          how popular the move.
+          The five gatekeeper seats — the Board, the Members’ Assembly, the City, MMAH, and CMHC —
+          set the model estimate from their influence-weighted closing positions, adjusted for how
+          many seats close in favour or opposed. A legal constraint caps the estimate below 25
+          percent until the proposal is brought inside that constraint.
         </p>
       </SectionHead>
 
@@ -86,9 +86,7 @@ export default function VerdictSection() {
 
       <Reveal className="mt-6">
         <p className="text-base leading-[26px] text-ink-soft">
-          The Report also extracts allies, blockers, the persuadable middle with flip conditions,
-          and a recommended order of approach — brief the Councillor before the Assembly; never
-          announce before Counsel’s letter.
+          After the fourth round, the arbiter restates the legal findings, each seat’s closing position, the model estimate and its basis, and the disagreements that remain. It does not rank the seats or advise a course of action.
         </p>
       </Reveal>
     </section>

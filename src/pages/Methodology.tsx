@@ -15,10 +15,10 @@ import { EASE } from '@/components/methodology/ease';
 import { cn } from '@/lib/utils';
 
 const TOC: TocItem[] = [
-  { id: 'seed', label: '01 THE SEED' },
+  { id: 'seed', label: '01 THE PROPOSAL' },
   { id: 'stance', label: '02 THE STANCE' },
   { id: 'cascade', label: '03 THE CASCADE' },
-  { id: 'verdict', label: '04 THE VERDICT' },
+  { id: 'verdict', label: '04 THE ARBITER' },
   { id: 'legal', label: '05 THE LEGAL LAYER' },
   { id: 'homage', label: '06 THE MIROFISH LINEAGE' },
   { id: 'limits', label: '07 LIMITS & DISCLAIMERS' },
@@ -88,10 +88,7 @@ export default function Methodology() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.25, duration: 0.5, ease: EASE }}
             >
-              Everything this site does is deterministic, client-side, and small enough to hold in
-              your head. No server, no machine learning, no hidden weights — a preference map, a
-              dot product, an influence cascade, and four statutes that don’t negotiate. Here’s the
-              whole machine.
+              Positions, the influence cascade, legal constraints, and the model estimate are computed by a deterministic engine. When a language model is configured, each seat’s written entry may be drafted by that model and then filed on the same record. The arbiter report is rebuilt from the record and adds no judgment of its own.
             </motion.p>
           </header>
 

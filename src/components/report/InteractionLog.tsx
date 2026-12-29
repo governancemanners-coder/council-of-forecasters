@@ -45,7 +45,7 @@ export default function InteractionLog({ run }: { run: SimulationRun }) {
     <section aria-label="The full record" className="mt-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 className="font-display text-[34px] font-medium leading-10 tracking-[-0.01em] text-ink">
-          The full record.
+        Entries by round.
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -155,9 +155,7 @@ export default function InteractionLog({ run }: { run: SimulationRun }) {
                                   </span>
                                 )}
                               </div>
-                              <p className="mt-0.5 font-display text-[15px] italic leading-6 text-ink-soft">
-                                “{m.text}”
-                              </p>
+                              <p className="mt-0.5 text-[15px] leading-6 text-ink-soft">{m.text}</p>
                             </div>
                           </li>
                         ) : null,

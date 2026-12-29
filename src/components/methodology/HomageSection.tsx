@@ -21,8 +21,8 @@ const FloatingHomage = memo(function FloatingHomage() {
 const MAPPING: Array<[string, string]> = [
   ['World seed (scenario input)', 'The user’s proposed board action'],
   ['Hundreds of generated persona agents', 'Exactly 12 hand-assigned sector seats'],
-  ['Multi-round interaction & stance propagation', '4-round caucus over the influence matrix'],
-  ['Report Agent', 'Forecast docket: verdict, blocs, sequencing, conditions'],
+  ['Multi-round interaction & stance propagation', 'Four structured rounds over the influence matrix'],
+  ['Arbiter', 'Relays the completed record without adding a judgment'],
   ['Deep interaction with individual agents', 'Canned per-seat Q&A in the drawer'],
   ['Run stepper UI (seed → agents → simulation → report)', 'Step indicator: Seed → Council → Simulation → Report'],
   ['Light UI, single accent, feeds + graph + report views', 'Caucus-floor feed, stance board, influence graph, report'],

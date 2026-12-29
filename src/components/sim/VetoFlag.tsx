@@ -44,11 +44,9 @@ export default function VetoFlag({
         </span>
         <span className="mono-label text-veto">HARD CONSTRAINT — {veto.statute}</span>
       </div>
-      <p className="mt-2 font-display text-[15px] italic leading-6 text-ink-soft">
-        “{veto.clause}”
-      </p>
+      <p className="mt-2 text-[15px] leading-6 text-ink-soft">{veto.clause}</p>
       <p className="mono-label mt-3 border-t border-[#F0D2D2] pt-2 text-veto">
-        FORECAST CEILING: BLOCKED UNTIL CURED
+        MODEL ESTIMATE CAPPED WHILE THIS CONSTRAINT STANDS
       </p>
     </motion.div>
   );

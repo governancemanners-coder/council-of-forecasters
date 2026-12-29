@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDown, ChevronDown, Gavel, Pause, Play, SkipForward } from 'lucide-react';
 import type { Actor, ActorId, SimPhase, SimulationRun } from '@/engine';
-import { ACTORS, ACTOR_BY_ID, CATEGORY_BY_ID, roundLabel } from '@/engine';
+import { ACTORS, ACTOR_BY_ID, CATEGORY_BY_ID, buildRecordMarkdown, ensureRecord, roundLabel } from '@/engine';
 import type { EngineMeta, SimSpeed, TimelineEvent } from '@/hooks/useSimulation';
 import EngineChip from '@/components/simulator/EngineChip';
 import ChatBubble from '@/components/sim/ChatBubble';
@@ -11,6 +11,7 @@ import RoundDivider from '@/components/sim/RoundDivider';
 import StatusChip from '@/components/sim/StatusChip';
 import TypingDots from '@/components/sim/TypingDots';
 import VetoFlag from '@/components/sim/VetoFlag';
+import MarkdownRecord from '@/components/report/MarkdownRecord';
 import MagnetButton from '@/components/MagnetButton';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { cn } from '@/lib/utils';
@@ -49,7 +50,7 @@ function SeedCard({ run }: { run: SimulationRun }) {
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
       className="rounded-2xl border border-gray-200 border-l-4 border-l-council bg-surface p-4 shadow-paper-soft"
     >
-      <p className="mono-label mb-2 text-council">THE SEED — YOUR MOVE · #{run.seedHash}</p>
+      <p className="mono-label mb-2 text-council">THE PROPOSAL · #{run.seedHash}</p>
       <p className="font-display text-[19px] italic leading-[1.5] text-ink">“{run.seed.text}”</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <StatusChip variant="neutral" className="border-council/40 bg-council-wash text-[10px] text-council">
@@ -219,6 +220,24 @@ export default function CaucusFloor({
 
   const newSinceScroll = events.length - seenCountRef.current;
 
+  const revealedIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const ev of events) {
+      if (ev.type === 'message') ids.add(ev.message.id);
+    }
+    return ids;
+  }, [events]);
+
+  const liveRecord = useMemo(() => {
+    if (!run || revealedIds.size === 0) return '';
+    const ready = run.recordMarkdown ? run : ensureRecord({ ...run });
+    return buildRecordMarkdown(ready, {
+      revealedIds,
+      includeArbiter: complete,
+      throughRound: complete ? ready.rounds.length : Math.max(1, currentRound),
+    });
+  }, [run, revealedIds, complete, currentRound]);
+
   const verdictVariant =
     run?.forecast.band.key === 'blocked'
       ? 'veto'
@@ -231,13 +250,13 @@ export default function CaucusFloor({
   return (
     <section
       className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-paper-deep"
-      aria-label="The caucus floor"
+      aria-label="The deliberation record"
     >
       {/* header + playback controls */}
       <header className="shrink-0 border-b border-gray-200 bg-surface px-5 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
-            <h2 className="mono-label text-ink">THE CAUCUS FLOOR</h2>
+            <h2 className="mono-label text-ink">DELIBERATION RECORD</h2>
             {run && !complete && currentRound > 0 && (
               <StatusChip variant="neutral" className="text-[10px]">
                 {roundLabel(currentRound)}
@@ -349,11 +368,10 @@ export default function CaucusFloor({
           >
             <TypingDots />
             <h3 className="mt-6 font-display text-2xl font-medium text-ink">
-              The Council is in live deliberation…
+              The Council is writing to the record…
             </h3>
             <p className="mt-2 max-w-xs text-sm leading-5 text-gray-500">
-              Twelve seats are drafting on the record. Free-tier models can take a minute or two —
-              the floor opens the moment they file in.
+              Twelve seats are drafting their entries. This can take a minute or two. The record opens when the entries are filed.
             </p>
           </motion.div>
         )}
@@ -367,11 +385,11 @@ export default function CaucusFloor({
             className="flex h-full flex-col items-center justify-center text-center"
           >
             <img src="/empty-docket.svg" alt="" className="w-3/5 max-w-[300px]" />
-            <h3 className="mt-6 font-display text-2xl font-medium text-ink">The floor is empty.</h3>
+            <h3 className="mt-6 font-display text-2xl font-medium text-ink">No record is open.</h3>
             <p className="mt-2 max-w-xs text-sm leading-5 text-gray-500">
               {phase === 'seeding'
-                ? 'The Council is ready. Convene when you are.'
-                : 'Seed your move on the left. Twelve seats are waiting.'}
+                ? 'The proposal is ready. Convene the Council to open the record.'
+                : 'Describe the proposal on the left. Twelve seats will write to one record.'}
             </p>
           </motion.div>
         )}
@@ -382,7 +400,7 @@ export default function CaucusFloor({
             <PreviousRunLog run={previousRun} onActorClick={onActorClick} />
             <div className="py-8 text-center">
               <p className="mono-label text-[11px] text-gray-500">
-                THE FLOOR IS CLEAR — SEED A NEW MOVE ON THE LEFT
+                THE RECORD IS CLOSED — ENTER A NEW PROPOSAL ON THE LEFT
               </p>
             </div>
           </>
@@ -434,6 +452,13 @@ export default function CaucusFloor({
           )}
         </div>
 
+        {liveRecord && (
+          <section aria-label="Common Markdown record" className="mt-8 rounded-2xl border border-gray-200 bg-surface p-5">
+            <p className="mono-label mb-3 text-[11px] text-gray-500">COMMON MARKDOWN RECORD</p>
+            <MarkdownRecord markdown={liveRecord} />
+          </section>
+        )}
+
         {/* completion card */}
         <AnimatePresence>
           {complete && run && (
@@ -451,12 +476,12 @@ export default function CaucusFloor({
                 <EngineChip meta={meta} />
               </div>
               <p className="mx-auto mt-3 max-w-md text-sm leading-5 text-gray-500">
-                {run.forecast.band.word} The Report Agent has docketed the forecast.
+                {run.forecast.band.word} The arbiter has relayed the record.
               </p>
               <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-                <MagnetButton to="/report">Read the Forecast Report →</MagnetButton>
+                <MagnetButton to="/report">Read the arbiter report →</MagnetButton>
                 <MagnetButton variant="ghost" onClick={onNewSeed}>
-                  Run a new seed
+                  Enter a new proposal
                 </MagnetButton>
               </div>
             </motion.div>

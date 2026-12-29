@@ -21,7 +21,7 @@ export default function EngineChip({
         variant="neutral"
         className={cn('border-council/40 bg-council-wash text-[10px] text-council', className)}
       >
-        LIVE COUNCIL — LLM deliberation · {meta.model ?? 'unknown model'} · {meta.llmLayers}/5
+        MODEL ENTRIES · {meta.model ?? 'unknown model'} · {meta.llmLayers}/4
         layers
       </StatusChip>
     );

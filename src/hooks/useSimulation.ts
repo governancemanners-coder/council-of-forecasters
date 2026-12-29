@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ActorId, ChatMessage, ScenarioSeed, SimPhase, SimulationRun } from '@/engine';
-import { hashString, runSimulation } from '@/engine';
+import { ensureRecord, hashString, runSimulation } from '@/engine';
 import { trpc } from '@/providers/trpc';
 
 export const LAST_RUN_KEY = 'cof:lastRun';
@@ -10,7 +10,7 @@ export const LAST_RUN_META_KEY = 'cof:lastRunMeta';
 export interface EngineMeta {
   engine: 'llm' | 'deterministic';
   model: string | null;
-  /** How many of the 5 LLM layers (4 rounds + synthesis) succeeded. */
+  /** How many of the 4 deliberation rounds received model-written entries. */
   llmLayers: number;
   /** True when the server call itself failed and we fell back locally. */
   offline: boolean;
@@ -30,7 +30,7 @@ function buildTimeline(run: SimulationRun): TimelineEvent[] {
     {
       type: 'system',
       id: 'sys-convene',
-      text: 'The Council convenes to consider the seed action. Twelve seats present. The record is open.',
+      text: 'The Council opens the deliberation record. Twelve seats are present. Each seat will write to this record.',
     },
     { type: 'seed', id: 'seed-card' },
   ];
@@ -47,7 +47,7 @@ function buildTimeline(run: SimulationRun): TimelineEvent[] {
     events.push({
       type: 'system',
       id: `sys-end-${round.round}`,
-      text: `Round ${round.round} recorded. Stances propagated through the influence network.`,
+      text: `Round ${round.round} is closed. Positions were updated from the influence network, and the entries are on the record.`,
     });
   }
   return events;
@@ -62,7 +62,7 @@ export function readLastRun(): SimulationRun | null {
   try {
     const raw = window.localStorage.getItem(LAST_RUN_KEY);
     if (!raw) return null;
-    return JSON.parse(raw) as SimulationRun;
+    return ensureRecord(JSON.parse(raw) as SimulationRun);
   } catch {
     return null;
   }

@@ -9,9 +9,9 @@ gsap.registerPlugin(ScrollTrigger);
 const STEPS = [
   {
     num: '01',
-    key: 'SEED',
+    key: 'PROPOSAL',
     title: 'Describe your move.',
-    body: 'Type the decision your board is weighing. Pick a category, set the stakes with four sliders. This is your world seed.',
+    body: 'Describe the decision under consideration. Choose a category and set the four scale factors that define the proposal.',
     Icon: Sprout,
   },
   {
@@ -24,15 +24,15 @@ const STEPS = [
   {
     num: '03',
     key: 'SIMULATION',
-    title: 'Watch the caucus.',
-    body: 'Over four rounds, stances propagate through the sector’s influence network. Allies recruit. Blockers organize. Counsel cites the Act.',
+    title: 'Read the deliberation.',
+    body: 'Over four rounds, each seat writes an informed entry to one common record: opening position, examination, conditions, and closing position.',
     Icon: MessagesSquare,
   },
   {
     num: '04',
     key: 'REPORT',
-    title: 'Read the forecast.',
-    body: 'A verdict with a probability band, your key allies and blockers, the conditions that flip the persuadable, and the order to approach them.',
+    title: 'Receive the arbiter report.',
+    body: 'The arbiter relays the completed record: legal findings, each closing position, the model estimate, and the disagreements that remain.',
     Icon: FileText,
   },
 ];
@@ -116,7 +116,7 @@ export default function HowItWorks() {
           <div>
             <p className="mono-label text-gray-500">THE MIROFISH PIPELINE, COUNCIL-SCALE</p>
             <h2 className="mt-4 font-display text-[34px] font-medium leading-[40px] tracking-[-0.01em] text-ink md:text-[42px] md:leading-[48px]">
-              From seed to forecast in four moves.
+              From proposal to arbiter report.
             </h2>
             <ol className="mt-10 space-y-4 max-lg:hidden">
               {STEPS.map((s, i) => (

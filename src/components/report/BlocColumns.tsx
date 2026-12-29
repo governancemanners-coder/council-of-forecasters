@@ -17,22 +17,22 @@ interface ColumnDef {
 
 const COLUMNS: ColumnDef[] = [
   {
-    title: 'Allies',
+    title: 'In favour',
     headerClass: 'bg-support-wash text-support',
     chipClass: 'border-support/40 text-support',
-    empty: 'No seat is leaning in yet.',
+    empty: 'No seat closed above +0.30.',
   },
   {
-    title: 'The Persuadable Middle',
+    title: 'Undecided',
     headerClass: 'bg-persuade-wash text-persuade',
     chipClass: 'border-persuade/40 text-persuade',
-    empty: 'No undecided seats — the room has made up its mind.',
+    empty: 'No seat closed between −0.30 and +0.30.',
   },
   {
-    title: 'The Bloc',
+    title: 'Opposed',
     headerClass: 'bg-oppose-wash text-oppose',
     chipClass: 'border-oppose/40 text-oppose',
-    empty: 'No seat is dug in against this move.',
+    empty: 'No seat closed below −0.30.',
   },
 ];
 
@@ -56,7 +56,7 @@ export default function BlocColumns({ forecast }: { forecast: ForecastResult }) 
         }
       `}</style>
       <h2 className="font-display text-[34px] font-medium leading-10 tracking-[-0.01em] text-ink">
-        Where the twelve seats landed.
+        Closing positions of the twelve seats.
       </h2>
       <div className="mt-8 grid gap-5 lg:grid-cols-3">
         {COLUMNS.map((col, ci) => {
@@ -114,7 +114,7 @@ export default function BlocColumns({ forecast }: { forecast: ForecastResult }) 
                         {reason && <p className="mt-0.5 text-[13px] leading-5 text-ink-soft">{reason}.</p>}
                         {flipCondition && (
                           <p className="mt-1.5 font-display text-[14px] italic leading-5 text-persuade">
-                            Flips if: {flipCondition}
+                            Condition on file: {flipCondition}
                           </p>
                         )}
                       </div>

@@ -25,10 +25,10 @@ export default function ConditionsRegister({ run }: { run: SimulationRun }) {
   return (
     <section aria-label="Conditions register" className="mt-16 rounded-2xl bg-paper-deep px-6 py-12 md:px-12">
       <h2 className="font-display text-[34px] font-medium leading-10 tracking-[-0.01em] text-ink">
-        What would flip the room.
+        Conditions stated by undecided seats.
       </h2>
       <p className="mt-3 max-w-[640px] text-base leading-[26px] text-ink-soft">
-        Each persuadable seat named its price in the record. These are the conditions on file.
+        These are the conditions each undecided seat has on file. They are recorded statements, not a recommendation.
       </p>
 
       <ul className="mt-8 grid gap-x-10 gap-y-6 md:grid-cols-2">
@@ -71,8 +71,8 @@ export default function ConditionsRegister({ run }: { run: SimulationRun }) {
         transition={{ duration: 0.45, delay: 0.2, ease: EASE }}
       >
         {run.veto
-          ? 'The ceiling holds regardless: counsel’s constraint must be cured before any condition register matters.'
-          : `Meeting the top ${topN === 1 ? 'condition' : `${topN} conditions`} moves the forecast from ${forecast.band.label} (${forecast.band.range[0]}–${forecast.band.range[1]}%) toward ${after.label}.`}
+          ? 'A legal constraint is on the record. The model estimate stays capped until that constraint is cured, regardless of these conditions.'
+          : `If the top ${topN === 1 ? 'condition is' : `${topN} conditions are`} treated as met, the model estimate moves from ${forecast.band.label} (${forecast.band.range[0]}–${forecast.band.range[1]}%) toward ${after.label}. This is a recalculation, not a finding that the conditions will be met.`}
       </motion.p>
     </section>
   );

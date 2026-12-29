@@ -17,6 +17,7 @@ import { ROUND_NAMES } from './types';
 import { ACTORS, ACTOR_BY_ID, ACTOR_INDEX, GATEKEEPERS } from './actors';
 import { computeActionVector, hasMemberVoteWording } from './categories';
 import { INFLUENCE_MATRIX } from './influence';
+import { composeSeatEntry, ensureRecord, factualSummary, positionLabel } from './record';
 
 /* ------------------------------------------------------------------ */
 /* Deterministic hashing                                               */
@@ -81,7 +82,7 @@ export function checkConstraints(seed: ScenarioSeed): ConstraintCheck[] {
       framework: 'Co-operative Corporations Act (Ontario)',
       short: 'CCA',
       status: 'clear',
-      basis: 'CCA: no disposition or fundamental-change action in this seed — clear.',
+      basis: 'No disposition or fundamental-change action is in this proposal.',
     });
   }
 
@@ -105,7 +106,7 @@ export function checkConstraints(seed: ScenarioSeed): ConstraintCheck[] {
       framework: 'Residential Tenancies Act (Ontario)',
       short: 'RTA',
       status: 'clear',
-      basis: 'RTA: no eviction action in this seed — clear.',
+      basis: 'No eviction action is in this proposal.',
     });
   }
 
@@ -129,7 +130,7 @@ export function checkConstraints(seed: ScenarioSeed): ConstraintCheck[] {
       framework: 'Ontario Human Rights Code',
       short: 'HRC',
       status: 'clear',
-      basis: 'Code: no occupancy-rule change in this seed — clear.',
+      basis: 'No occupancy-rule change is in this proposal.',
     });
   }
 
@@ -153,7 +154,7 @@ export function checkConstraints(seed: ScenarioSeed): ConstraintCheck[] {
       framework: 'National Housing Strategy Act (Canada)',
       short: 'NHS',
       status: 'clear',
-      basis: 'NHS Act: no net loss of affordable units in this seed — clear.',
+      basis: 'No net loss of affordable units is indicated in this proposal.',
     });
   }
 
@@ -177,7 +178,7 @@ export function checkConstraints(seed: ScenarioSeed): ConstraintCheck[] {
       framework: 'UN CESCR Art. 11 / Special Rapporteur guidance',
       short: 'UN',
       status: 'clear',
-      basis: 'CESCR: no displacement risk in this seed — clear.',
+      basis: 'No displacement risk is indicated in this proposal.',
     });
   }
 
@@ -230,21 +231,13 @@ export function bucketOf(stance: number): StanceBucket {
 /* Simulation                                                          */
 /* ------------------------------------------------------------------ */
 
-const VETO_AMPLIFICATION_LINE = "Counsel's objection is our objection, louder.";
-
-function pickVoice(actorId: ActorId, bucket: StanceBucket, seedText: string, round: number): string {
-  const actor = ACTOR_BY_ID[actorId];
-  const lines = actor.voice[bucket];
-  const idx = hashString(`${seedText}::${actorId}::${round}`) % 3;
-  return lines[idx];
-}
-
 function buildRoundMessages(
   seed: ScenarioSeed,
   round: number,
   prev: number[],
   cur: number[],
   veto: VetoInfo | null,
+  checklist: ConstraintCheck[],
 ): ChatMessage[] {
   const entries = ACTORS.map((actor, i) => ({
     actor,
@@ -262,16 +255,25 @@ function buildRoundMessages(
   const messages: ChatMessage[] = [];
   for (const { actor, stance, delta } of entries) {
     const bucket = veto && actor.isVetoChair ? 'oppose' : bucketOf(stance);
-    let text = pickVoice(actor.id, bucket, seed.text, round);
+    let text = composeSeatEntry(
+      { seed, checklist, veto },
+      round,
+      actor,
+      stance,
+      delta,
+      bucket,
+    );
     let tag: string | undefined;
 
     if (veto && actor.id === 'advocacy') {
-      text = VETO_AMPLIFICATION_LINE;
-      tag = 'REACTS TO LEGAL COUNSEL';
+      text = `${actor.name} notes the constraint recorded by Legal Counsel under the ${veto.statute} and remains opposed while that constraint stands. Position: ${signedStance(stance)}.`;
+      tag = 'RESPONDS TO LEGAL COUNSEL';
     } else if (actor.id === 'ward' && Math.abs(delta) > 0.15) {
-      tag = 'TRACKING THE ROOM';
+      tag = 'POSITION CHANGED AFTER EXAMINATION';
     } else if (sectorAligned && (actor.id === 'chft' || actor.id === 'chf')) {
-      tag = 'SECTOR ALIGNMENT';
+      tag = 'SECTOR POSITIONS ALIGNED';
+    } else if (round > 1) {
+      tag = 'RESPONDS TO THE RECORD';
     }
 
     messages.push({
@@ -293,7 +295,7 @@ function buildRoundMessages(
         kind: 'veto',
         actorId: 'counsel',
         round,
-        text: `HARD CONSTRAINT — ${veto.statute}. ${veto.clause}`,
+        text: `Legal constraint recorded under the ${veto.statute}. ${veto.clause}`,
         bucket: 'oppose',
         stance: -1,
         delta: 0,
@@ -317,16 +319,23 @@ export function runSimulation(seed: ScenarioSeed): SimulationRun {
   const rounds: RoundState[] = [];
   let prev: number[] = new Array<number>(12).fill(0);
   let cur: number[] = initial;
-
   for (let r = 1; r <= 4; r++) {
     if (r > 1) {
       cur = cascadeStep(prev, veto);
     }
+    const messages = buildRoundMessages(
+      seed,
+      r,
+      r === 1 ? new Array<number>(12).fill(0) : prev,
+      cur,
+      veto,
+      checklist,
+    );
     rounds.push({
       round: r,
       name: ROUND_NAMES[r - 1],
       stances: [...cur],
-      messages: buildRoundMessages(seed, r, r === 1 ? new Array<number>(12).fill(0) : prev, cur, veto),
+      messages,
     });
     prev = cur;
   }
@@ -340,9 +349,11 @@ export function runSimulation(seed: ScenarioSeed): SimulationRun {
     checklist,
     veto,
     forecast: undefined as unknown as ForecastResult,
+    recordMarkdown: '',
+    arbiterReport: '',
   };
   run.forecast = computeForecast(run);
-  return run;
+  return ensureRecord(run);
 }
 
 /* ------------------------------------------------------------------ */
@@ -352,43 +363,43 @@ export function runSimulation(seed: ScenarioSeed): SimulationRun {
 export const VERDICT_BANDS: Record<VerdictKey, VerdictBand> = {
   blocked: {
     key: 'blocked',
-    label: 'BLOCKED',
-    word: 'Blocked.',
-    range: [0, 25],
-    meaning: 'unlawful as framed',
-    posture: 'cure the constraint first',
+    label: 'LEGAL CONSTRAINT',
+    word: 'A legal constraint applies to the proposal as written.',
+    range: [0, 24],
+    meaning: 'a hard legal constraint is recorded against the proposal as written',
+    posture: 'the constraint is part of the record until it is cured',
   },
   unlikely: {
     key: 'unlikely',
-    label: 'UNLIKELY',
-    word: 'Unlikely as framed.',
-    range: [25, 40],
-    meaning: 'opposition entrenched',
-    posture: 'redesign the move',
+    label: 'LOW PROBABILITY',
+    word: 'The model estimates a low probability of adoption.',
+    range: [25, 32],
+    meaning: 'the model estimate is from 25 to 32 percent',
+    posture: 'closing positions are predominantly opposed',
   },
   contested: {
     key: 'contested',
-    label: 'CONTESTED',
-    word: 'Contested — the middle decides.',
-    range: [40, 55],
-    meaning: 'the middle decides',
-    posture: 'negotiate conditions',
+    label: 'NEAR EVEN',
+    word: 'The model estimates a near-even probability of adoption.',
+    range: [33, 47],
+    meaning: 'the model estimate is from 33 to 47 percent',
+    posture: 'closing positions remain divided',
   },
   likely: {
     key: 'likely',
-    label: 'LIKELY WITH CONDITIONS',
-    word: 'Likely, with conditions.',
-    range: [55, 70],
-    meaning: 'support exists, price attached',
-    posture: 'meet the conditions register',
+    label: 'MODERATE PROBABILITY',
+    word: 'The model estimates a moderate probability of adoption, subject to the conditions on the record.',
+    range: [48, 62],
+    meaning: 'the model estimate is from 48 to 62 percent',
+    posture: 'support is recorded, with conditions stated by seats',
   },
   mandate: {
     key: 'mandate',
-    label: 'STRONG MANDATE',
-    word: 'A strong mandate.',
-    range: [70, 85],
-    meaning: 'the room is with you',
-    posture: 'move, and document it well',
+    label: 'HIGH PROBABILITY',
+    word: 'The model estimates a high probability of adoption.',
+    range: [63, 92],
+    meaning: 'the model estimate is above 62 percent',
+    posture: 'closing positions are predominantly in favour',
   },
 };
 
@@ -398,7 +409,7 @@ const AXIS_REASON: Record<string, string> = {
   AUT: 'co-op autonomy is their red line',
   FND: 'public funding is their scorecard',
   INT: 'density and new development drive their read',
-  DEM: 'member democratic control is the whole ballgame',
+  DEM: 'member democratic control is the governing consideration',
   NME: 'growing the non-market stock is their mandate',
   RGT: 'member rights and due process come first',
   CLM: 'building renewal and decarbonization are their brief',
@@ -503,18 +514,11 @@ export function computeForecast(run: Pick<SimulationRun, 'rounds' | 'veto' | 'ch
   sequencing.push(SEQUENCE_TEMPLATES.assembly);
   sequencing.push(SEQUENCE_TEMPLATES.advocacy);
 
-  // Plain-language summary.
-  const gkNotes: string[] = [];
-  const gkSplit = GATEKEEPERS.map((id) => ({ id, s: final[ACTOR_INDEX[id]] }));
-  const gkSupport = gkSplit.filter((x) => x.s > 0.3).map((x) => ACTOR_BY_ID[x.id].shortName);
-  const gkOppose = gkSplit.filter((x) => x.s < -0.3).map((x) => ACTOR_BY_ID[x.id].shortName);
-  const gkMiddle = gkSplit.filter((x) => x.s >= -0.3 && x.s <= 0.3).map((x) => ACTOR_BY_ID[x.id].shortName);
-  if (gkSupport.length) gkNotes.push(`${gkSupport.join(' and ')} lean${gkSupport.length > 1 ? '' : 's'} in`);
-  if (gkMiddle.length) gkNotes.push(`${gkMiddle.join(' and ')} ${gkMiddle.length > 1 ? 'are' : 'is'} persuadable`);
-  if (gkOppose.length) gkNotes.push(`${gkOppose.join(' and ')} ${gkOppose.length > 1 ? 'are' : 'is'} dug in`);
-  const summary = run.veto
-    ? `Counsel has raised a hard constraint under the ${run.veto.statute}. The ceiling holds at Blocked until the move is cured — ${band.posture}. Among the gatekeepers: ${gkNotes.join('; ')}.`
-    : `${supportCount} seat${supportCount === 1 ? '' : 's'} lean${supportCount === 1 ? 's' : ''} in, ${middle.length} ${middle.length === 1 ? 'is' : 'are'} persuadable, ${opposeCount} ${opposeCount === 1 ? 'is' : 'are'} dug in. Among the gatekeepers: ${gkNotes.join('; ')}. Recommended posture: ${band.posture}.`;
+  const summary = factualSummary(
+    { seedHash: run.seedHash, band, probability, veto: run.veto, summary: '', allies: [], middle: [], bloc: [], sequencing: [], checklist: run.checklist, finalStances: final },
+    run.veto,
+    final,
+  );
 
   return {
     seedHash: run.seedHash,
@@ -540,5 +544,11 @@ export function roundLabel(r: number): string {
 export function deltaChip(bucket: StanceBucket, delta: number): string {
   const sign = delta > 0 ? '+' : delta < 0 ? '−' : '±';
   const mag = Math.abs(delta).toFixed(2);
-  return `${sign}${mag} ${bucket.toUpperCase()}`;
+  return `${sign}${mag} ${positionLabel(bucket)}`;
 }
+
+function signedStance(v: number): string {
+  return `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toFixed(2)}`;
+}
+
+export { buildArbiterReport, buildRecordMarkdown, ensureRecord } from './record';

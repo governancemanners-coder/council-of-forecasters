@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { Check, ClipboardCopy, Printer, RotateCcw } from 'lucide-react';
 import type { SimulationRun } from '@/engine';
 import { MIROFISH_CREDIT } from '@/components/Footer';
-import { buildDocketText } from '@/components/report/docketText';
+import { ensureRecord } from '@/engine';
 import { cn } from '@/lib/utils';
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -30,7 +30,7 @@ export default function ExportActions({ run }: { run: SimulationRun }) {
   const [copied, setCopied] = useState(false);
 
   const copyDocket = async () => {
-    const text = buildDocketText(run);
+    const text = ensureRecord(run).recordMarkdown;
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -51,8 +51,8 @@ export default function ExportActions({ run }: { run: SimulationRun }) {
   const cards = [
     {
       key: 'copy',
-      title: 'Copy the docket',
-      desc: 'A plain-text, minutes-style summary — verdict, band, blocs, sequencing, conditions.',
+      title: 'Copy the record',
+      desc: 'The common Markdown record, including every seat’s entries and the arbiter report.',
       body: (
         <button
           type="button"
@@ -68,10 +68,10 @@ export default function ExportActions({ run }: { run: SimulationRun }) {
           >
             {copied ? <Check size={16} /> : <ClipboardCopy size={16} />}
           </motion.span>
-          {copied ? 'Docket copied' : 'Copy to clipboard'}
+          {copied ? 'Record copied' : 'Copy Markdown'}
         </button>
       ),
-      note: copied ? 'Docket copied. Paste it in your board package.' : null,
+      note: copied ? 'Record copied.' : null,
     },
     {
       key: 'print',
@@ -84,7 +84,7 @@ export default function ExportActions({ run }: { run: SimulationRun }) {
           className="inline-flex items-center gap-2 rounded-[10px] border border-council px-5 py-2.5 text-sm font-semibold text-council transition-colors duration-150 hover:bg-council-wash"
         >
           <Printer size={16} />
-          Print this docket
+          Print this record
         </button>
       ),
       note: null,
