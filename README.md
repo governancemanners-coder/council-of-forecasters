@@ -31,7 +31,7 @@ Copy `.env.example` to `.env`. The dev server starts with none of these set.
 | `LLM_BASE_URL` | Chat completions base. Default `https://openrouter.ai/api/v1`. |
 | `LLM_MODEL_PRIMARY` / `LLM_MODEL_FALLBACK` | Model ids. Defaults are OpenRouter free Gemma models. |
 | `DATABASE_URL` | MySQL URL. Empty means runs are not stored. |
-| `APP_ID` / `APP_SECRET` | Required only when `NODE_ENV=production`. |
+| `APP_ID` / `APP_SECRET` | Unused. The server starts without them. |
 
 ## Database
 
